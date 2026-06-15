@@ -109,19 +109,48 @@ func tampilRekomendasi() {
 }
 
 func sequentialSearch() {
-	tampilkanPanduanKarier()
+	var pilihan int
 	var cari string
-	fmt.Print("Masukkan Nama Karier yang ingin dicari: ")
+	ditemukan := false
+
+	fmt.Println("\n=== PENCARIAN SEQUENTIAL ===")
+	fmt.Println("1. Cari berdasarkan Nama Karier")
+	fmt.Println("2. Cari berdasarkan Industri")
+	fmt.Print("Pilihan: ")
+	fmt.Scan(&pilihan)
+
+	if pilihan == 1 {
+		fmt.Print("Masukkan Nama Karier: ")
+	} else if pilihan == 2 {
+		fmt.Print("Masukkan Nama Industri: ")
+	}
+
 	fmt.Scan(&cari)
+	cariLower := strings.ToLower(cari)
+
 	for i := 0; i < len(daftarKarier); i++ {
-		if daftarKarier[i].Nama == cari {
-			fmt.Println("\n[HASIL PENCARIAN - DITEMUKAN]")
+		if pilihan == 1 && strings.ToLower(daftarKarier[i].Nama) == cariLower {
+			fmt.Println("\n[DATA DITEMUKAN]")
 			fmt.Println("Nama Karier :", daftarKarier[i].Nama)
 			fmt.Println("Industri    :", daftarKarier[i].Industri)
-			return
+			fmt.Println("Keahlian    :", daftarKarier[i].Keahlian)
+			fmt.Println("Gaji        : Rp", daftarKarier[i].Gaji)
+			ditemukan = true
+		}
+
+		if pilihan == 2 && strings.ToLower(daftarKarier[i].Industri) == cariLower {
+			fmt.Println("\n[DATA DITEMUKAN]")
+			fmt.Println("Nama Karier :", daftarKarier[i].Nama)
+			fmt.Println("Industri    :", daftarKarier[i].Industri)
+			fmt.Println("Keahlian    :", daftarKarier[i].Keahlian)
+			fmt.Println("Gaji        : Rp", daftarKarier[i].Gaji)
+			ditemukan = true
 		}
 	}
-	fmt.Println("\n[HASIL PENCARIAN] Maaf, data karier tidak ditemukan.")
+
+	if !ditemukan {
+		fmt.Println("\nData tidak ditemukan.")
+	}
 }
 
 func urutNama() {
@@ -129,7 +158,20 @@ func urutNama() {
 	for i := 0; i < n-1; i++ {
 		min := i
 		for j := i + 1; j < n; j++ {
-			if daftarKarier[j].Nama < daftarKarier[min].Nama {
+			if strings.ToLower(daftarKarier[j].Nama) < strings.ToLower(daftarKarier[min].Nama) {
+				min = j
+			}
+		}
+		daftarKarier[i], daftarKarier[min] = daftarKarier[min], daftarKarier[i]
+	}
+}
+
+func urutIndustri() {
+	n := len(daftarKarier)
+	for i := 0; i < n-1; i++ {
+		min := i
+		for j := i + 1; j < n; j++ {
+			if strings.ToLower(daftarKarier[j].Industri) < strings.ToLower(daftarKarier[min].Industri) {
 				min = j
 			}
 		}
@@ -138,28 +180,94 @@ func urutNama() {
 }
 
 func binarySearch() {
-	urutNama()
-	tampilkanPanduanKarier()
+	var pilihan int
 	var cari string
-	fmt.Print("Masukkan Nama Karier yang ingin dicari: ")
+	ditemukan := false
+
+	fmt.Println("\n=== PENCARIAN BINARY ===")
+	fmt.Println("1. Cari berdasarkan Nama Karier")
+	fmt.Println("2. Cari berdasarkan Industri")
+	fmt.Print("Pilihan: ")
+	fmt.Scan(&pilihan)
+
+	if pilihan == 1 {
+		fmt.Print("Masukkan Nama Karier: ")
+	} else if pilihan == 2 {
+		fmt.Print("Masukkan Nama Industri: ")
+	}
+
 	fmt.Scan(&cari)
-	low := 0
-	high := len(daftarKarier) - 1
-	for low <= high {
-		mid := (low + high) / 2
-		if daftarKarier[mid].Nama == cari {
-			fmt.Println("\n[HASIL PENCARIAN - DITEMUKAN]")
-			fmt.Println("Nama Karier :", daftarKarier[mid].Nama)
-			fmt.Println("Industri    :", daftarKarier[mid].Industri)
-			return
+	cariLower := strings.ToLower(cari)
+
+	if pilihan == 1 {
+		urutNama()
+		low := 0
+		high := len(daftarKarier) - 1
+
+		for low <= high {
+			mid := (low + high) / 2
+			namaMid := strings.ToLower(daftarKarier[mid].Nama)
+
+			if namaMid == cariLower {
+				fmt.Println("\n[DATA DITEMUKAN]")
+				fmt.Println("Nama Karier :", daftarKarier[mid].Nama)
+				fmt.Println("Industri    :", daftarKarier[mid].Industri)
+				fmt.Println("Keahlian    :", daftarKarier[mid].Keahlian)
+				fmt.Println("Gaji        : Rp", daftarKarier[mid].Gaji)
+				ditemukan = true
+				break
+			}
+
+			if cariLower > namaMid {
+				low = mid + 1
+			} else {
+				high = mid - 1
+			}
 		}
-		if cari > daftarKarier[mid].Nama {
-			low = mid + 1
-		} else {
-			high = mid - 1
+
+	} else if pilihan == 2 {
+		urutIndustri()
+		low := 0
+		high := len(daftarKarier) - 1
+
+		for low <= high {
+			mid := (low + high) / 2
+			industriMid := strings.ToLower(daftarKarier[mid].Industri)
+
+			if industriMid == cariLower {
+				ditemukan = true
+				kiri := mid
+				for kiri >= 0 && strings.ToLower(daftarKarier[kiri].Industri) == cariLower {
+					fmt.Println("\n[DATA DITEMUKAN]")
+					fmt.Println("Nama Karier :", daftarKarier[kiri].Nama)
+					fmt.Println("Industri    :", daftarKarier[kiri].Industri)
+					fmt.Println("Keahlian    :", daftarKarier[kiri].Keahlian)
+					fmt.Println("Gaji        : Rp", daftarKarier[kiri].Gaji)
+					kiri--
+				}
+				kanan := mid + 1
+				for kanan < len(daftarKarier) && strings.ToLower(daftarKarier[kanan].Industri) == cariLower {
+					fmt.Println("\n[DATA DITEMUKAN]")
+					fmt.Println("Nama Karier :", daftarKarier[kanan].Nama)
+					fmt.Println("Industri    :", daftarKarier[kanan].Industri)
+					fmt.Println("Keahlian    :", daftarKarier[kanan].Keahlian)
+					fmt.Println("Gaji        : Rp", daftarKarier[kanan].Gaji)
+					kanan++
+				}
+				break
+			}
+
+			if cariLower > industriMid {
+				low = mid + 1
+			} else {
+				high = mid - 1
+			}
 		}
 	}
-	fmt.Println("\n[HASIL PENCARIAN] Maaf, data karier tidak ditemukan.")
+
+	if !ditemukan {
+		fmt.Println("\nData tidak ditemukan.")
+	}
 }
 
 func selectionSort() {
